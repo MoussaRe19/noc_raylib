@@ -1,0 +1,8 @@
+app
+*.o
+*.d
+.vscode/
+test_*
+!test_*.c
+!test_*.h
+build/
