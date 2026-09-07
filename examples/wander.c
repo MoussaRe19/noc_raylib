@@ -16,13 +16,13 @@ int main(void) {
 
 	Vehicle pursuerV = Vehicle_Create(100.0f, 100.0f);
 	Vehicle targetV = Vehicle_Create(200.0f, 100.0f);
-	
-    WanderDebugInfo debug1, debug2;
-	int caughtCount = 0;
+
+	WanderDebugInfo debug1, debug2;
+	int             caughtCount = 0;
 
 	while (!WindowShouldClose()) {
 
-		WanderConfig    cfg1 = WANDER_POLAR_DEFAULT;
+		WanderConfig cfg1 = WANDER_POLAR_DEFAULT;
 		// cfg1.radius = 80.0f;
 		// WanderConfig cfg1 = { .distance = 150.0f, .radius = 40.0f, .displace
 		// = 0.5f };

@@ -110,7 +110,8 @@ Vector2 Vehicle_wanderPolar(Vehicle* v, const WanderConfig* config,
 	steer = Vector2SetMag(steer, v->maxForce);
 
 	// 5. Displace theta for next frame
-	v->wanderTheta *= 0.98f;  // gentle pull back toward 0 each frame, before the random step
+	v->wanderTheta *=
+		0.98f; // gentle pull back toward 0 each frame, before the random step
 	v->wanderTheta += RandomFloat(-cfg.displace, cfg.displace);
 
 	// 6. Debug output, wrapped so it renders correctly on-screen
@@ -403,28 +404,32 @@ void Vehicle_Arrive_DebugDraw(Vector2 target, float slowRadius, Color c,
 }
 
 void Vehicle_Wander_DebugDraw(const Vehicle* v, const WanderDebugInfo* debug,
-                              Color c, const World* w) {
-    if (!debug) return;
+							  Color c, const World* w) {
+	if (!debug) return;
 
-    Vector2 vPos = World_WrapPositionForDisplay(w, v->pos);
+	Vector2 vPos = World_WrapPositionForDisplay(w, v->pos);
 
-    bool centerVisible = Vector2Distance(vPos, debug->circleCenter) < w->width * 0.5f;
-    bool targetVisible = Vector2Distance(vPos, debug->targetPoint) < w->width * 0.5f;
+	bool centerVisible =
+		Vector2Distance(vPos, debug->circleCenter) < w->width * 0.5f;
+	bool targetVisible =
+		Vector2Distance(vPos, debug->targetPoint) < w->width * 0.5f;
 
-    Color ringColor   = Fade(SKYBLUE, 0.55f);
-    Color connLine    = Fade(c, 0.35f);
-    Color targetLine  = Fade(RAYWHITE, 0.35f);
-    Color targetColor = Fade(GOLD, 0.9f);
+	Color ringColor = Fade(SKYBLUE, 0.55f);
+	Color connLine = Fade(c, 0.35f);
+	Color targetLine = Fade(RAYWHITE, 0.35f);
+	Color targetColor = Fade(GOLD, 0.9f);
 
-    if (centerVisible) {
-        DrawLineV(vPos, debug->circleCenter, connLine);
-        DrawCircleLinesV(debug->circleCenter, debug->radius, ringColor);
-        DrawCircleV(debug->circleCenter, 3.0f, Fade(ringColor, 0.9f)); // small anchor dot
-    }
+	if (centerVisible) {
+		DrawLineV(vPos, debug->circleCenter, connLine);
+		DrawCircleLinesV(debug->circleCenter, debug->radius, ringColor);
+		DrawCircleV(debug->circleCenter, 3.0f,
+					Fade(ringColor, 0.9f)); // small anchor dot
+	}
 
-    if (targetVisible) {
-        DrawLineV(vPos, debug->targetPoint, targetLine);
-        DrawCircleV(debug->targetPoint, 5.0f, targetColor);
-        DrawCircleLines((int)debug->targetPoint.x, (int)debug->targetPoint.y, 5.0f, Fade(BLACK, 0.4f));
-    }
+	if (targetVisible) {
+		DrawLineV(vPos, debug->targetPoint, targetLine);
+		DrawCircleV(debug->targetPoint, 5.0f, targetColor);
+		DrawCircleLines((int)debug->targetPoint.x, (int)debug->targetPoint.y,
+						5.0f, Fade(BLACK, 0.4f));
+	}
 }

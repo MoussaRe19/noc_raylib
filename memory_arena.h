@@ -121,7 +121,7 @@ void      arena_temp_end(ArenaTemp temp);
 	} while (0)
 
 #define MA_PushArrayCopy(arena, T, src, count) \
-    (T*)arena_memdup((arena), (src), sizeof(T) * (size_t)(count))
+	(T*)arena_memdup((arena), (src), sizeof(T) * (size_t)(count))
 
 // string8.h
 typedef struct MA_Str8 {
