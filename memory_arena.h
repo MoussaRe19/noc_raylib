@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdarg.h>
 #include <string.h>
+#include <stdbool.h>
 
 typedef struct Arena Arena;
 typedef void (*ArenaOverflowFn)(Arena* arena, size_t requested_size);
@@ -197,5 +198,66 @@ static inline MA_Str8 ma_str8_list_join(Arena* arena, MA_Str8List* list) {
 	mem[off] = 0;
 	return (MA_Str8){mem, list->total_size};
 }
+
+
+// 2D Grid matrix
+#define MA_Grid(type) \
+    struct {          \
+        type*  data;  \
+        size_t rows;  \
+        size_t cols;  \
+    }
+
+#define MA_GridAlloc(arena, GridType, ElemType, r, c)                       \
+    (GridType){                                                             \
+        .data = MA_PushArray((arena), ElemType, (size_t)(r) * (size_t)(c)), \
+        .rows = (size_t)(r),                                                \
+        .cols = (size_t)(c)                                                 \
+    }
+
+#define MA_GridAllocZero(arena, GridType, ElemType, r, c)                       \
+    (GridType){                                                                 \
+        .data = MA_PushArrayZero((arena), ElemType, (size_t)(r) * (size_t)(c)), \
+        .rows = (size_t)(r),                                                    \
+        .cols = (size_t)(c)                                                     \
+    }
+
+#define MA_GRID_CREATE_IMPL(FnName, GridType, ElemType)                 \
+    static inline GridType FnName(Arena* arena, size_t rows,            \
+                                   size_t cols) {                       \
+        return MA_GridAllocZero(arena, GridType, ElemType, rows, cols); \
+    }
+
+#define MA_GridInBounds(gptr, r, c) \
+    ((size_t)(r) < (gptr)->rows && (size_t)(c) < (gptr)->cols)
+
+#define MA_GridAt(g, r, c) \
+    ((g).data[(size_t)(r) * (g).cols + (size_t)(c)])
+
+#define MA_GridAtP(gptr, r, c) \
+    ((gptr)->data[(size_t)(r) * (gptr)->cols + (size_t)(c)])
+
+#define MA_GridAtSafe(gptr, r, c) \
+    (MA_GridInBounds((gptr), (r), (c)) ? &MA_GridAtP((gptr), (r), (c)) : NULL)
+
+#define MA_GridCount(g) ((g).rows * (g).cols)
+
+#define MA_GridFill(g, val)                                   \
+    do {                                                      \
+        size_t MA_total_ = MA_GridCount(g);                   \
+        for (size_t MA_i_ = 0; MA_i_ < MA_total_; ++MA_i_) {  \
+            (g).data[MA_i_] = (val);                           \
+        }                                                      \
+    } while (0)
+
+#define MA_GridCopy(arena, GridType, ElemType, src_gptr)               \
+    (GridType){                                                        \
+        .data = MA_PushArrayCopy((arena), ElemType, (src_gptr)->data,  \
+                                 MA_GridCount(*(src_gptr))),            \
+        .rows = (src_gptr)->rows,                                      \
+        .cols = (src_gptr)->cols                                       \
+    }
+
+
 
 #endif /* MEMORY_ARENA_H*/
